@@ -16,8 +16,9 @@ if (publicUrl && (publicUrl.protocol !== 'https:' || configuredOrigin.replace(/\
 const hosted = Boolean(process.env.PORT || process.env.RAILWAY_ENVIRONMENT_ID || publicUrl);
 const bindAddress = hosted ? '0.0.0.0' : '127.0.0.1';
 const localPin = () => readFileSync(join(__dirname, '.dmed-pin'), 'utf8').trim();
-const expectedPin = process.env.DMED_PIN?.trim() ?? (hosted ? '' : localPin());
-if (!/^[0-9]{4}$/.test(expectedPin)) throw new Error('DMED_PIN must contain exactly four digits');
+const configuredPin = process.env.DMED_PIN?.trim() ?? (hosted ? '' : localPin());
+const expectedPin = /^[0-9]{4}$/.test(configuredPin) ? configuredPin : null;
+if (!expectedPin) console.error('DMED_PIN must contain exactly four digits before the document can be unlocked');
 
 const cookieName = 'dmed_document_access';
 const cookieLifetime = 365 * 24 * 60 * 60;
@@ -70,8 +71,8 @@ function loadSigningKey() {
   return readFileSync(path);
 }
 
-const signingKey = loadSigningKey();
-if (signingKey.length !== 32) throw new Error('Invalid DMED browser-session key');
+const signingKey = expectedPin ? loadSigningKey() : null;
+if (signingKey && signingKey.length !== 32) throw new Error('Invalid DMED browser-session key');
 
 function signature(expiresAt) {
   return createHmac('sha256', signingKey)
@@ -86,6 +87,7 @@ function rememberBrowser(response, origin) {
 }
 
 function hasAccess(request) {
+  if (!signingKey) return false;
   const prefix = `${cookieName}=`;
   const token = request.headers.cookie?.split(';').map((part) => part.trim())
     .find((part) => part.startsWith(prefix))?.slice(prefix.length);
@@ -114,6 +116,10 @@ async function unlock(request, response, origin) {
   if ((request.headers.origin && request.headers.origin !== origin)
       || request.headers['sec-fetch-site'] === 'cross-site') {
     return response.writeHead(403).end();
+  }
+  if (!expectedPin) {
+    return response.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' })
+      .end('Доступ к документу пока не настроен.');
   }
   if (request.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded') {
     return response.writeHead(415).end();
