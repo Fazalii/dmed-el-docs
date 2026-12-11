@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <title>DMED | El-Docs</title>
+    <link rel="icon" href="assets/dmed-logo.png" type="image/png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="pin.js" defer></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="brand" role="img" aria-label="DMED Documents">
+          <img class="brand-symbol" src="assets/dmed-logo.png" width="352" height="352" alt="">
+          <img class="brand-wordmark" src="assets/dmed-wordmark.png" width="305" height="116" alt="">
+        </div>
+        <span class="language"><span class="language-flag" aria-hidden="true"></span>Русский</span>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="access" aria-labelledby="page-title">
+        <h1 id="page-title">Введите PIN-код для<br>просмотра документа</h1>
+
+        <form class="pin-form" method="post" action="/unlock">
+          <div class="pin-inputs" role="group" aria-label="Четырёхзначный PIN-код" aria-describedby="pin-help">
+            <input type="password" name="digit" inputmode="numeric" autocomplete="off" aria-label="Первая цифра" required>
+            <input type="password" name="digit" inputmode="numeric" autocomplete="off" aria-label="Вторая цифра" required>
+            <input type="password" name="digit" inputmode="numeric" autocomplete="off" aria-label="Третья цифра" required>
+            <input type="password" name="digit" inputmode="numeric" autocomplete="off" aria-label="Четвёртая цифра" required>
+          </div>
+          <button class="open-button" type="submit" disabled>Открыть</button>
+          <p class="status" role="status" aria-atomic="true"></p>
+        </form>
+      </section>
+
+      <aside class="guide">
+        <img id="pin-help" src="assets/pin-guide.png" width="602" height="293" alt="PIN-код размещается рядом с QR-кодом документа. На иллюстрации показан пример PIN-кода 1234.">
+      </aside>
+    </main>
+  </body>
+</html>
